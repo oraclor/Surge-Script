@@ -15,7 +15,7 @@ Upstream 2 (curated Meta family, fresher):
   lovebaba1069/anywhere-direct-rules  rules/Meta-Apps.arrs (~440)
        Facebook + Instagram + WhatsApp + Threads + Meta AI + Oculus +
        Llama + Messenger + Workplace; no typo-squats, no keywords.
-    -> l2308/Surge-Script       Meta.arrs       (union + own additions)
+    -> oraclor/Surge-Script    Meta.arrs       (union + own additions)
 
 Usage:
   sync-meta.py [--write] [--meta PATH] [--upstream URL ...]
@@ -35,7 +35,7 @@ UPSTREAM_URLS = [
     "rules/Meta-Apps.arrs",
 ]
 META_URL = (
-    "https://raw.githubusercontent.com/l2308/Surge-Script/master/Meta.arrs"
+    "https://raw.githubusercontent.com/oraclor/Surge-Script/master/Meta.arrs"
 )
 
 # A rule pair looks like:  2, facebook.com   (type 0=IPv4 CIDR, 1=IPv6 CIDR,
