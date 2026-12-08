@@ -1,0 +1,40 @@
+name: Sync Meta.arrs with upstream
+
+# Keeps Meta.arrs following two complementary upstreams:
+#  - chikacya/anywhere-rules Facebook.arrs (exhaustive Facebook, from blackmatrix7)
+#  - lovebaba1069/anywhere-direct-rules Meta-Apps.arrs (curated Meta family)
+# while preserving Noah's own additions (rules in Meta.arrs that are in
+# neither upstream) and his header (name + icon). Upstreams are authoritative:
+# an entry removed from both upstreams is dropped on the next sync; an entry
+# he added himself is never dropped.
+
+on:
+  schedule:
+    # 02:00 UTC daily (10:00 CST)
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Sync Meta.arrs
+        run: python3 scripts/sync-meta.py --write --meta Meta.arrs
+      - name: Commit if changed
+        run: |
+          if git diff --quiet Meta.arrs; then
+            echo "No changes"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add Meta.arrs
+            git commit -m "Sync Meta.arrs with upstream Facebook.arrs"
+            git push
+          fi
