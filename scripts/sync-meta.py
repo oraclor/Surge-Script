@@ -39,7 +39,7 @@ META_URL = (
 )
 
 # A rule pair looks like:  2, facebook.com   (type 0=IPv4 CIDR, 1=IPv6 CIDR,
-# 2=domain suffix, 3=domain keyword). Pairs are comma-separated, ~10 per line.
+# 2=domain suffix, 3=domain keyword). One pair per line.
 PAIR_RE = re.compile(r"([0-3])\s*,\s*([^,\s]+)")
 
 # Sanity anchors: these must be present in a valid upstream file.
@@ -78,12 +78,11 @@ def parse_pairs(body_lines):
     return pairs
 
 
-def render_body(pairs, per_line=10):
-    out = []
-    for i in range(0, len(pairs), per_line):
-        chunk = pairs[i : i + per_line]
-        out.append(", ".join(f"{t}, {v}" for t, v in chunk) + ",")
-    return out
+def render_body(pairs):
+    # Anywhere parses ONE rule per line: "<type>, <value>". Packing
+    # several pairs on one line makes the whole line a single suffix
+    # rule whose value is the rest of the line (matches nothing).
+    return [f"{t}, {v}" for t, v in pairs]
 
 
 def main():
@@ -135,9 +134,12 @@ def main():
     for t, v in own_pairs:
         print(f"  keep {t}, {v}")
     print(f"merged rules   : {len(merged)}")
-    if set(merged) == set(current_pairs):
+    packed = any(len(PAIR_RE.findall(line)) > 1 for line in current_body)
+    if set(merged) == set(current_pairs) and not packed:
         print("NO CHANGE: merged set equals current file, nothing to do")
         return 0
+    if packed:
+        print("current file packs multiple rules per line; rewriting one per line")
 
     new_text = "\n".join(header + render_body(merged)) + "\n"
     if not args.write:
